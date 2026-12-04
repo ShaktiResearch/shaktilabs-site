@@ -1,0 +1,29 @@
+---
+import Base from '../../layouts/Base.astro';
+import { description, researcher } from '../../lib/research';
+
+const profile = {
+  '@type': 'ProfilePage',
+  mainEntity: { '@type': 'Person', name: researcher.name, url: researcher.website, sameAs: [researcher.orcid, researcher.github] },
+};
+---
+<Base title="About" {description} structured={profile} trail={[{ label: 'About', href: '/about/' }]}>
+  <header class="article-head">
+    <p class="overline">Independent research · India</p>
+    <h1>About ShaktiLabs</h1>
+    <p class="intro">{description}</p>
+  </header>
+  <section class="chapter" aria-labelledby="shivnath-tathe">
+    <h2 id="shivnath-tathe">Shivnath Tathe</h2>
+    <p>Shivnath Tathe leads ShaktiLabs. His research includes 4-bit neural network training on commodity CPUs and models that expand their capacity during continual learning.</p>
+    <div class="inline-links"><a href={researcher.website}>Personal website ↗</a><a href={researcher.orcid}>ORCID ↗</a><a href={researcher.github}>GitHub ↗</a></div>
+  </section>
+  <section class="chapter" aria-labelledby="membership">
+    <h2 id="membership">Membership</h2>
+    <p>ShaktiLabs is a member of NVIDIA Inception.</p>
+  </section>
+  <section class="chapter" aria-labelledby="collaboration">
+    <h2 id="collaboration">Collaboration</h2>
+    <p>For research collaborations, questions about a paper, or press inquiries, <a href="/contact/">contact the lab</a>.</p>
+  </section>
+</Base>

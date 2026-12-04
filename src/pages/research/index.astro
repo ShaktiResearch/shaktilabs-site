@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import PaperList from '../../components/PaperList.astro';
+import { research } from '../../lib/research';
+
+const { preprints, pending } = await research();
+---
+<Base title="Research" description="Read ShaktiLabs preprints and follow current work in low-precision training, continual learning, inference, and search algorithms." trail={[{ label: 'Research', href: '/research/' }]}>
+  <header class="article-head">
+    <p class="overline">Publication index</p>
+    <h1>Research</h1>
+    <p class="intro">Preprints and ongoing work on how AI systems use compute, memory, and storage.</p>
+    <nav aria-label="On this page" class="inline-links"><a href="#preprints">Public preprints</a><a href="#in-progress">Research in progress</a></nav>
+  </header>
+  <section class="chapter" id="preprints" aria-labelledby="preprints-title">
+    <h2 id="preprints-title">Public preprints</h2>
+    <PaperList entries={preprints} />
+  </section>
+  <section class="chapter" id="in-progress" aria-labelledby="pending-title">
+    <h2 id="pending-title">Research in progress</h2>
+    <PaperList entries={pending} />
+  </section>
+</Base>

@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import PaperList from '../components/PaperList.astro';
+import { description, mission, paperPath, research } from '../lib/research';
+
+const { preprints, pending } = await research();
+const featured = pending.find(({ id }) => id === 'exfuse') ?? pending[0];
+---
+<Base>
+  <header class="article-head home-head">
+    <p class="overline">Independent research · India</p>
+    <h1>{mission}</h1>
+    <p class="intro">{description}</p>
+    <a class="action" href="/research/">Explore the research <span aria-hidden="true">→</span></a>
+    <figure class="hero-benchmark">
+      <table>
+        <caption>CIFAR-10 accuracy comparison</caption>
+        <thead>
+          <tr><th scope="col">Training method</th><th scope="col">Test accuracy</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">4-bit quantization-aware training</th><td><strong>92.34%</strong></td></tr>
+          <tr><th scope="row">Full-precision baseline</th><td>92.50%</td></tr>
+        </tbody>
+      </table>
+      <figcaption>On CIFAR-10, the CNN trained at 4-bit weight precision on CPU scored 0.16 percentage points below the full-precision baseline. <a href="https://arxiv.org/abs/2603.13931">Read the preprint on arXiv</a>.</figcaption>
+    </figure>
+  </header>
+  {featured && <aside class="feature" aria-labelledby="featured-title">
+    <p class="overline">Featured submission</p>
+    <h2 id="featured-title"><a href={paperPath(featured.id)}>{featured.data.title}</a></h2>
+    <p>{featured.data.summary}</p>
+    <p class="entry-meta">{featured.data.status}</p>
+  </aside>}
+  <section class="chapter" aria-labelledby="selected">
+    <h2 id="selected">Selected preprints</h2>
+    <PaperList entries={preprints} />
+    <a class="text-link" href="/research/">View the research index <span aria-hidden="true">→</span></a>
+  </section>
+  <section class="chapter" aria-labelledby="software">
+    <h2 id="software">Open source</h2>
+    <p>Lab software and integrations for local inference, agent memory, and LLM observability.</p>
+    <a class="text-link" href="/projects/">Browse projects <span aria-hidden="true">→</span></a>
+  </section>
+</Base>
+
+<style>
+  .hero-benchmark {
+    max-width: 448px;
+    margin: 16px auto 0;
+    text-align: left;
+  }
+  table { width: 100%; border-collapse: collapse; }
+  caption { padding-block-end: 8px; color: var(--accent); font-weight: 700; text-align: left; }
+  thead { background: var(--wash); }
+  th, td { padding: 4px 8px; border-bottom: 1px solid var(--rule); text-align: left; }
+  tbody th { font-weight: 400; }
+  tr > :last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  figcaption { margin-top: 8px; color: var(--muted); font-size: 10pt; }
+</style>

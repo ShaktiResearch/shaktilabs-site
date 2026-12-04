@@ -1,0 +1,63 @@
+---
+import '@fontsource-variable/eb-garamond/wght.css';
+import '../styles/site.css';
+import { description as defaultDescription, researcher } from '../lib/research';
+
+interface Props {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+  article?: boolean;
+  trail?: { label: string; href: string }[];
+  structured?: Record<string, unknown>;
+}
+const { title, description = defaultDescription, noindex = false, article = false, trail = [], structured } = Astro.props;
+const pageTitle = title ? `${title} | ShaktiLabs` : 'ShaktiLabs | Efficient AI Systems Research';
+const path = Astro.url.pathname;
+const canonical = new URL(path, Astro.site);
+const nav = [
+  { href: '/research/', label: 'Research', match: /^\/(research|papers)\// },
+  { href: '/projects/', label: 'Open source', match: /^\/projects\// },
+  { href: '/about/', label: 'About', match: /^\/about\// },
+  { href: '/contact/', label: 'Contact', match: /^\/contact\// },
+];
+const org = { '@type': 'Organization', '@id': new URL('/#lab', Astro.site).href, name: 'ShaktiLabs', url: Astro.site?.href, description: defaultDescription, location: { '@type': 'Country', name: 'India' }, logo: new URL('/mark.svg', Astro.site).href };
+const crumbs = trail.length && { '@type': 'BreadcrumbList', itemListElement: [{ label: 'Home', href: '/' }, ...trail].map((item, index) => ({ '@type': 'ListItem', position: index + 1, name: item.label, item: new URL(item.href, Astro.site).href })) };
+const graph = { '@context': 'https://schema.org', '@graph': [org, crumbs, structured].filter(Boolean) };
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#faf9f5" />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical.href} />}
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    <meta property="og:site_name" content="ShaktiLabs" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical.href} />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" type="image/svg+xml" href="/mark.svg" />
+    {!noindex && <script type="application/ld+json" is:inline set:html={JSON.stringify(graph).replaceAll('<', '\\u003c')} />}
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="sheet">
+      <header class="masthead">
+        <a class="wordmark" href="/"><img src="/mark.svg" alt="" width="28" height="28" /> ShaktiLabs</a>
+        <nav aria-label="Main navigation" class="nav">
+          {nav.map(({ href, label, match }) => <a href={href} aria-current={path === href ? 'page' : undefined} class:list={[{ active: match.test(path) }]}>{label}</a>)}
+        </nav>
+      </header>
+      <main id="main" tabindex="-1"><slot /></main>
+      <footer class="footer">
+        <a href="/" class="footer-brand">ShaktiLabs <span>· India</span></a>
+        <div class="inline-links"><a href={researcher.github}>GitHub</a><a href="/contact/">Correspondence</a></div>
+      </footer>
+    </div>
+  </body>
+</html>

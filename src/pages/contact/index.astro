@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import { researcher } from '../../lib/research';
+---
+<Base title="Contact" description="Contact Shivnath Tathe at ShaktiLabs for research collaborations, paper inquiries, and press correspondence." trail={[{ label: 'Contact', href: '/contact/' }]}>
+  <header class="article-head">
+    <p class="overline">Correspondence</p>
+    <h1>Contact</h1>
+    <p class="intro">For research collaboration, questions about the work, or press inquiries, email Shivnath Tathe.</p>
+    <a class="action" href={`mailto:${researcher.email}`}>{researcher.email} <span aria-hidden="true">↗</span></a>
+  </header>
+</Base>

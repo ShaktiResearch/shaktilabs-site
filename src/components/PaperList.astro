@@ -1,0 +1,17 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { dateLabel, paperPath } from '../lib/research';
+
+interface Props { entries: CollectionEntry<'papers'>[]; }
+const { entries } = Astro.props;
+---
+<ul class="entries" role="list">
+  {entries.map(({ id, data }) => (
+    <li class="entry">
+      <p class="overline">{data.kind === 'preprint' ? `${data.archive} preprint · ${data.area}` : data.area}</p>
+      <h3><a href={paperPath(id)}>{data.title}</a></h3>
+      <p>{data.summary}</p>
+      <p class="entry-meta">{data.kind === 'preprint' ? <>{data.authors.join(', ')} · <time datetime={data.date}>{dateLabel(data.date)}</time></> : data.status}</p>
+    </li>
+  ))}
+</ul>

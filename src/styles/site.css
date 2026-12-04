@@ -1,0 +1,82 @@
+:root {
+  --paper: #faf9f5;
+  --ink: #20241f;
+  --muted: #535b51;
+  --rule: #c9cfc3;
+  --accent: #173e32;
+  --wash: #edf1e9;
+  --serif: Palatino, 'Palatino Linotype', 'URW Palladio L', 'TeX Gyre Pagella', 'Book Antiqua', 'EB Garamond Variable', Georgia, serif;
+  font: 11pt/1.6 var(--serif);
+  color: var(--ink);
+  background: var(--paper);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+a { color: var(--accent); text-underline-offset: .2em; text-decoration-thickness: .06em; }
+a:hover { text-decoration-thickness: .12em; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+p, h1, h2, h3, ul, pre { margin: 0; }
+p + p { margin-top: 8px; }
+h1, h2, h3 { line-height: 1.25; font-weight: 700; text-wrap: pretty; }
+h1 { font-size: 16pt; }
+h2 { font-size: 13pt; }
+h3 { font-size: 12pt; }
+[id] { scroll-margin-block: 16px; }
+
+.sheet { max-width: 784px; padding-inline: 32px; margin-inline: auto; }
+.masthead, .footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; }
+.masthead { min-height: 72px; padding-block: 16px; border-bottom: 1px solid var(--rule); }
+.wordmark { display: inline-flex; align-items: center; gap: 8px; font-size: 13pt; font-weight: 700; text-decoration: none; }
+.nav, .inline-links { display: flex; align-items: center; flex-wrap: wrap; gap: 0 16px; }
+.nav a, .inline-links a { display: inline-flex; align-items: center; min-height: 32px; }
+.nav a:not(:hover):not(.active), .footer a:not(:hover) { text-decoration: none; }
+.nav a.active { font-weight: 700; }
+.footer { padding-block: 16px 24px; border-top: 1px solid var(--rule); color: var(--muted); }
+.footer-brand { font-weight: 700; }
+.footer-brand span { color: var(--muted); font-weight: 400; }
+main { min-height: 56vh; padding-block: 48px 64px; }
+.skip { position: absolute; z-index: 1; left: 16px; top: 16px; padding: 8px 16px; background: var(--paper); transform: translateY(-200%); }
+.skip:focus { transform: none; }
+
+.article-head { margin-bottom: 32px; }
+.home-head, .paper-head { text-align: center; }
+main:has(> .home-head) { padding-block-start: 24px; }
+.home-head { margin-bottom: 24px; }
+.article-head h1 { margin-block: 8px 16px; }
+.intro { max-width: 62ch; }
+.home-head .intro { margin-inline: auto; }
+.overline { color: var(--accent); font-size: 10pt; font-weight: 700; font-variant-caps: small-caps; letter-spacing: .085em; }
+.action { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; margin-top: 16px; padding: 4px 16px; border: 1px solid var(--accent); font-weight: 700; text-decoration: none; overflow-wrap: anywhere; }
+.action:hover { background: var(--accent); color: var(--paper); }
+.feature { padding: 16px 24px; border-left: 2px solid var(--accent); background: var(--wash); }
+.feature h2 { margin-block: 4px 8px; }
+.entry-meta, .keywords { color: var(--muted); }
+.entry-meta { font-size: 10pt; }
+.chapter { margin-top: 32px; border-top: 1px solid var(--rule); padding-top: 16px; }
+.chapter > h2 { margin-bottom: 8px; }
+.entries { padding: 0; list-style: none; }
+.entry { padding-block: 16px; }
+.entry + .entry { border-top: 1px solid var(--rule); }
+.entry h3 { margin-block: 4px 8px; }
+.back { margin-bottom: 24px; }
+.abstract p { max-width: 72ch; }
+.abstract p + p, .intro + .inline-links { margin-top: 16px; }
+.text-link { display: inline-block; margin-block: 8px 0; }
+pre { overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: 9pt/1.55 ui-monospace, Consolas, monospace; background: var(--wash); padding: 16px; }
+
+@media (max-width: 520px) {
+  .sheet { padding-inline: 16px; }
+  .masthead { align-items: start; flex-direction: column; gap: 8px; }
+  .nav { column-gap: 16px; }
+  main { padding-block: 32px 48px; }
+  .feature { padding-inline: 16px; }
+}
+
+@media print {
+  :root { background: white; color: black; }
+  .masthead, .footer, .back, .skip { display: none; }
+  .sheet { max-width: none; padding: 0; }
+  main { padding: 0; }
+  .entry { break-inside: avoid; }
+}

@@ -1,0 +1,55 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { bibtex, dateLabel, paperPath, researcher } from '../../lib/research';
+
+export async function getStaticPaths() {
+  return (await getCollection('papers')).map((paper) => ({ params: { slug: paper.id }, props: { paper } }));
+}
+
+interface Props { paper: CollectionEntry<'papers'>; }
+const { paper } = Astro.props;
+const { id, data } = paper;
+const { Content } = await render(paper);
+const preprint = data.kind === 'preprint' ? data : undefined;
+const citation = data.kind === 'preprint' ? bibtex({ ...paper, data }) : undefined;
+const structured = preprint ? {
+  '@type': 'ScholarlyArticle', headline: data.title, description: data.summary, datePublished: preprint.date,
+  author: preprint.authors.map((name) => ({ '@type': 'Person', name, ...(name === researcher.name ? { sameAs: researcher.orcid } : {}) })),
+  identifier: { '@type': 'PropertyValue', propertyID: 'DOI', value: preprint.doi },
+  url: new URL(paperPath(id), Astro.site).href, sameAs: preprint.record,
+} : undefined;
+---
+<Base title={data.title} description={data.summary} article={Boolean(preprint)} {structured} trail={[{ label: 'Research', href: '/research/' }, { label: data.title, href: paperPath(id) }]}>
+  {preprint && <Fragment slot="head">
+    <meta name="citation_title" content={preprint.title} />
+    {preprint.authors.map((name) => <meta name="citation_author" content={name} />)}
+    <meta name="citation_publication_date" content={preprint.date.replaceAll('-', '/')} />
+    <meta name="citation_doi" content={preprint.doi} />
+  </Fragment>}
+  <nav class="back" aria-label="Breadcrumb"><a href="/research/">← Research index</a></nav>
+  <article>
+    <header class="article-head paper-head">
+      <p class="overline">{preprint ? `${preprint.archive} preprint · ${data.area}` : data.area}</p>
+      <h1>{data.title}</h1>
+      {data.kind === 'preprint' ? <p>{data.authors.map((name, i) => <>{i > 0 && ', '}{name === researcher.name ? <a href="/about/#shivnath-tathe">{name}</a> : name}</>)} · <time datetime={data.date}>{dateLabel(data.date)}</time></p> : <p class="entry-meta">{data.status}</p>}
+    </header>
+    <section class="chapter abstract" aria-labelledby="abstract-title">
+      <h2 id="abstract-title">{preprint ? 'Abstract' : 'Research summary'}</h2>
+      <Content />
+      {preprint && <p class="keywords"><strong>Keywords:</strong> {preprint.tags.join(' · ')}</p>}
+    </section>
+    {(preprint || data.repo) && <section class="chapter" aria-labelledby="artifacts">
+      <h2 id="artifacts">{preprint ? 'Paper and artifacts' : 'Software and benchmarks'}</h2>
+      <div class="inline-links">
+        {preprint && <><a href={preprint.record}>View on {preprint.archive} ↗</a><a href={preprint.pdf}>Read PDF ↗</a><a href={`https://doi.org/${preprint.doi}`}>{preprint.identifier} ↗</a></>}
+        {data.repo && <a href={data.repo}>View code ↗</a>}
+      </div>
+    </section>}
+    {citation && <section class="chapter" aria-labelledby="cite">
+      <h2 id="cite">Cite this work</h2>
+      <pre><code>{citation}</code></pre>
+      <a class="text-link" href={`/citations/${id}.bib`} download>Download BibTeX <span aria-hidden="true">↓</span></a>
+    </section>}
+  </article>
+</Base>
